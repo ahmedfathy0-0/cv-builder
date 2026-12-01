@@ -1,383 +1,222 @@
-import { useState, useEffect, useCallback, createContext, useContext } from 'react'
-import PersonalInfo from './components/PersonalInfo'
-import SummarySection from './components/SummarySection'
-import EducationSection from './components/EducationSection'
-import ExperienceSection from './components/ExperienceSection'
-import ProjectsSection from './components/ProjectsSection'
-import ActivitiesSection from './components/ActivitiesSection'
-import SkillsSection from './components/SkillsSection'
-import PdfPreview from './components/PdfPreview'
-import EditModal from './components/EditModal'
-import Toast from './components/Toast'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { analyze } from '../shared/analysis.ts'
+import { normalizeSelection } from '../shared/selection.ts'
+import type { CompileResult, ResumeData, Selection, Version, Workspace } from '../shared/types.ts'
+import { api } from './api'
+import { EntryEditor } from './components/EntryEditor'
+import { Palette } from './components/Palette'
+import { Preview } from './components/Preview'
+import { Toasts } from './components/Toasts'
+import { TopBar } from './components/TopBar'
+import { StudioContext, VIEWS, type Editing, type Studio, type Toast, type View } from './studio'
+import { Applications } from './views/Applications'
+import { Content } from './views/Content'
+import { DataView } from './views/DataView'
+import { Design } from './views/Design'
+import { JobMatch } from './views/JobMatch'
+import { Suggestions } from './views/Suggestions'
 
-// Types
-export interface ResumeItem {
-  title: string
-  description: string
-}
+const PAGES: Record<View, () => React.ReactNode> = { content: Content, design: Design, suggestions: Suggestions, match: JobMatch, applications: Applications, data: DataView }
+const SAVE_DELAY = 400
+const COMPILE_DELAY = 450
 
-export interface Project {
-  id: string
-  name: string
-  url?: string
-  linkType?: 'source' | 'preview'
-  previewUrl?: string | null
-  sourceCodeUrl?: string | null
-  technologies: string
-  year: string
-  category: string
-  items: ResumeItem[]
-}
+const message = (error: unknown) => (error instanceof Error ? error.message : 'Something went wrong.')
 
-export interface Experience {
-  id: string
-  variant: string
-  company: string
-  location: string
-  role: string
-  dates: string
-  items: ResumeItem[]
-}
-
-export interface Activity {
-  id: string
-  organization: string
-  location: string
-  role: string
-  dates: string
-  items: ResumeItem[]
-}
-
-export interface SkillCategory {
-  label: string
-  items: string
-}
-
-export interface SkillSet {
-  id: string
-  variant: string
-  label: string
-  categories: SkillCategory[]
-}
-
-export interface Summary {
-  id: string
-  variant: string
-  content: string
-}
-
-export interface PersonalInfoData {
-  name: string
-  title: string
-  email: string
-  phone: string
-  linkedin: string
-  github: string
-  portfolio: string
-  address: string
-}
-
-export interface Education {
-  university: string
-  location: string
-  degree: string
-  gpa: string
-  startYear: string
-  endYear?: string
-}
-
-export interface ResumeData {
-  personalInfo: PersonalInfoData
-  education: Education
-  summaries: Summary[]
-  experiences: Experience[]
-  projects: Project[]
-  activities: Activity[]
-  skills: SkillSet[]
-}
-
-export interface Selection {
-  summaryId: string | null
-  experienceIds: string[]
-  projectIds: string[]
-  activityIds: string[]
-  skillsId: string | null
-  sectionOrder: string[]
-  projectsSectionTitle: string
-  experiencesSectionTitle?: string
-  compactPdf: boolean
-}
-
-// Context
-interface AppContextType {
-  data: ResumeData | null
-  selection: Selection
-  setSelection: React.Dispatch<React.SetStateAction<Selection>>
-  refreshData: () => Promise<void>
-  addToast: (message: string, type: 'success' | 'error' | 'info') => void
-}
-
-export const AppContext = createContext<AppContextType | null>(null)
-export function useApp() {
-  const ctx = useContext(AppContext)
-  if (!ctx) throw new Error('useApp must be used within AppContext')
-  return ctx
-}
-
-type ModalConfig = {
-  type: 'project' | 'experience' | 'activity' | 'skill' | 'summary'
-  mode: 'add' | 'edit'
-  data?: any
-} | null
-
-function App() {
-  const allSections = ['summary', 'education', 'experience', 'projects', 'activities', 'skills']
-
+export default function App() {
   const [data, setData] = useState<ResumeData | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState('personal')
-  const [selection, setSelection] = useState<Selection>({
-    summaryId: null,
-    experienceIds: [],
-    projectIds: [],
-    activityIds: [],
-    skillsId: null,
-    sectionOrder: [...allSections],
-    projectsSectionTitle: 'Projects',
-    experiencesSectionTitle: 'Experience',
-    compactPdf: false
-  })
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null)
-  const [compiling, setCompiling] = useState(false)
-  const [toasts, setToasts] = useState<Array<{ id: number; message: string; type: string }>>([])
-  const [modal, setModal] = useState<ModalConfig>(null)
+  const [workspace, setWorkspace] = useState<Workspace | null>(null)
+  const [version, setVersion] = useState<Version | null>(null)
+  const [failure, setFailure] = useState('')
+  const [attempt, setAttempt] = useState(0)
 
-  const addToast = useCallback((message: string, type: 'success' | 'error' | 'info') => {
-    const id = Date.now()
-    setToasts(prev => [...prev, { id, message, type }])
-    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 4000)
-  }, [])
-
-  const fetchData = useCallback(async () => {
-    try {
-      const res = await fetch('/api/data')
-      const json = await res.json()
-      setData(json)
-    } catch (err) {
-      addToast('Failed to load data', 'error')
-    } finally {
-      setLoading(false)
-    }
-  }, [addToast])
-
-  useEffect(() => { fetchData() }, [fetchData])
-
-  // Auto-select defaults when data loads
+  // First load.
   useEffect(() => {
-    if (data && selection.experienceIds.length === 0) {
-      setSelection(prev => ({
-        ...prev,
-        summaryId: data.summaries?.[0]?.id || null,
-        experienceIds: data.experiences[0] ? [data.experiences[0].id] : [],
-        projectIds: data.projects.slice(0, 5).map(p => p.id),
-        activityIds: data.activities.map(a => a.id),
-        skillsId: data.skills[0]?.id || null,
-      }))
-    }
-  }, [data, selection.experienceIds.length])
-
-  const handleCompile = async () => {
-    setCompiling(true)
-    try {
-      const res = await fetch('/api/compile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(selection)
-      })
-      const json = await res.json()
-      if (json.success) {
-        setPdfUrl(json.pdfUrl)
-        addToast('CV compiled successfully!', 'success')
-      } else {
-        addToast('Compilation failed: ' + (json.error || 'Unknown error'), 'error')
+    let current = true
+    async function load() {
+      try {
+        const [loaded, space] = await Promise.all([api<ResumeData>('/data'), api<Workspace>('/workspace')])
+        if (!current) return
+        setData(loaded)
+        setWorkspace(space)
+        setVersion(space.versions.find((item) => item.id === space.activeVersionId) ?? space.versions[0]!)
+        setFailure('')
+      } catch (error) {
+        if (current) setFailure(message(error))
       }
-    } catch (err) {
-      addToast('Compilation failed', 'error')
-    } finally {
-      setCompiling(false)
     }
-  }
+    void load()
+    return () => { current = false }
+  }, [attempt])
 
-  const handleDownload = () => {
-    if (pdfUrl) {
-      const filename = pdfUrl.split('/').pop()
-      window.open(`/api/download/${filename}`, '_blank')
-    }
-  }
-
-  const openModal = (config: ModalConfig) => setModal(config)
-  const closeModal = () => setModal(null)
-
-  const tabs = [
-    { id: 'personal', label: 'Personal Info', icon: '👤' },
-    { id: 'summary', label: 'Summary', icon: '📝' },
-    { id: 'education', label: 'Education', icon: '🎓' },
-    { id: 'experience', label: 'Experience', icon: '💼' },
-    { id: 'projects', label: 'Projects', icon: '🚀' },
-    { id: 'activities', label: 'Activities', icon: '🏆' },
-    { id: 'skills', label: 'Skills', icon: '⚡' },
-  ]
-
-  const moveSection = (idx: number, direction: 'up' | 'down') => {
-    const newOrder = [...selection.sectionOrder]
-    if (direction === 'up' && idx > 0) {
-        [newOrder[idx - 1], newOrder[idx]] = [newOrder[idx], newOrder[idx - 1]]
-    } else if (direction === 'down' && idx < newOrder.length - 1) {
-        [newOrder[idx + 1], newOrder[idx]] = [newOrder[idx], newOrder[idx + 1]]
-    }
-    setSelection({ ...selection, sectionOrder: newOrder })
-  }
-
-  const hideSection = (section: string) => {
-    setSelection(prev => ({
-      ...prev,
-      sectionOrder: prev.sectionOrder.filter(s => s !== section)
-    }))
-  }
-
-  const showSection = (section: string) => {
-    setSelection(prev => {
-      if (prev.sectionOrder.includes(section)) return prev
-      return {
-        ...prev,
-        sectionOrder: [...prev.sectionOrder, section]
-      }
-    })
-  }
-
-  const hiddenSections = allSections.filter(s => !selection.sectionOrder.includes(s))
-
-  if (loading) {
+  if (failure) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
-        <div className="spinner" style={{ width: 48, height: 48 }} />
-      </div>
+      <main className="center">
+        <h1>CV Builder</h1>
+        <p>{failure}</p>
+        <p className="muted">Start everything with <code>npm run dev</code>, then try again.</p>
+        <button className="button" onClick={() => setAttempt(attempt + 1)}>Try again</button>
+      </main>
     )
   }
-
-  return (
-    <AppContext.Provider value={{ data, selection, setSelection, refreshData: fetchData, addToast }}>
-      <div className="app-container">
-        {/* Sidebar */}
-        <aside className="sidebar">
-          <div className="sidebar-logo">
-            <div className="sidebar-logo-icon">CV</div>
-            <h1>CV Builder</h1>
-          </div>
-
-          <nav className="sidebar-nav">
-            {tabs.map(tab => (
-              <button
-                key={tab.id}
-                className={`nav-item ${activeTab === tab.id ? 'active' : ''}`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                <span className="icon">{tab.icon}</span>
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-
-          <div style={{ padding: '0 16px', marginTop: 16 }}>
-            <h3 style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: 8, letterSpacing: '0.5px' }}>Section Order</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {selection.sectionOrder.map((section, idx) => (
-                <div key={section} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 8px', background: 'var(--bg-glass)', borderRadius: 'var(--radius-sm)', fontSize: 12 }}>
-                  <span style={{ textTransform: 'capitalize' }}>{section}</span>
-                  <div style={{ display: 'flex', gap: 2 }}>
-                    <button className="btn btn-ghost" style={{ padding: '0 4px' }} disabled={idx === 0} onClick={() => moveSection(idx, 'up')}>↑</button>
-                    <button className="btn btn-ghost" style={{ padding: '0 4px' }} disabled={idx === selection.sectionOrder.length - 1} onClick={() => moveSection(idx, 'down')}>↓</button>
-                    <button className="btn btn-ghost" style={{ padding: '0 4px' }} onClick={() => hideSection(section)} title="Hide section">✕</button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {hiddenSections.length > 0 && (
-              <div style={{ marginTop: 10 }}>
-                <h3 style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--text-tertiary)', marginBottom: 6, letterSpacing: '0.5px' }}>Hidden Sections</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {hiddenSections.map(section => (
-                    <div key={section} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 8px', background: 'var(--bg-glass)', borderRadius: 'var(--radius-sm)', fontSize: 12 }}>
-                      <span style={{ textTransform: 'capitalize' }}>{section}</span>
-                      <button className="btn btn-ghost" style={{ padding: '0 4px' }} onClick={() => showSection(section)} title="Show section">＋</button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div style={{ marginTop: 10 }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
-                <input
-                  type="checkbox"
-                  checked={selection.compactPdf}
-                  onChange={e => setSelection(prev => ({ ...prev, compactPdf: e.target.checked }))}
-                />
-                Compact PDF layout (fit one page)
-              </label>
-            </div>
-          </div>
-
-          <div className="sidebar-actions">
-            <div className="nav-divider" />
-            <button
-              className="btn btn-primary btn-full"
-              onClick={handleCompile}
-              disabled={compiling}
-            >
-              {compiling ? (
-                <><div className="spinner" style={{ width: 16, height: 16 }} /> Compiling...</>
-              ) : (
-                <>📄 Compile CV</>
-              )}
-            </button>
-            {pdfUrl && (
-              <button className="btn btn-secondary btn-full" onClick={handleDownload}>
-                ⬇️ Download PDF
-              </button>
-            )}
-          </div>
-        </aside>
-
-        {/* Main Content */}
-        <main className="main-content">
-          <div className="editor-panel">
-            {activeTab === 'personal' && <PersonalInfo />}
-            {activeTab === 'summary' && <SummarySection onEdit={(s) => openModal({ type: 'summary', mode: 'edit', data: s })} onAdd={() => openModal({ type: 'summary', mode: 'add' })} />}
-            {activeTab === 'education' && <EducationSection />}
-            {activeTab === 'experience' && <ExperienceSection onEdit={(exp) => openModal({ type: 'experience', mode: 'edit', data: exp })} onAdd={() => openModal({ type: 'experience', mode: 'add' })} />}
-            {activeTab === 'activities' && <ActivitiesSection onEdit={(act) => openModal({ type: 'activity', mode: 'edit', data: act })} onAdd={() => openModal({ type: 'activity', mode: 'add' })} />}
-            {activeTab === 'projects' && <ProjectsSection onEdit={(proj) => openModal({ type: 'project', mode: 'edit', data: proj })} onAdd={() => openModal({ type: 'project', mode: 'add' })} />}
-            {activeTab === 'skills' && <SkillsSection onEdit={(skill) => openModal({ type: 'skill', mode: 'edit', data: skill })} onAdd={() => openModal({ type: 'skill', mode: 'add' })} />}
-          </div>
-
-          {/* PDF Preview */}
-          <div className="preview-panel">
-            <PdfPreview pdfUrl={pdfUrl} compiling={compiling} onCompile={handleCompile} />
-          </div>
-        </main>
-
-        {/* Modal */}
-        {modal && (
-          <EditModal config={modal} onClose={closeModal} />
-        )}
-
-        {/* Toasts */}
-        <Toast toasts={toasts} />
-      </div>
-    </AppContext.Provider>
-  )
+  if (!data || !workspace || !version) return <main className="center"><p className="muted">Loading your CV…</p></main>
+  return <Workbench data={data} setData={setData} workspace={workspace} setWorkspace={setWorkspace} version={version} setVersion={setVersion} />
 }
 
-export default App
+interface Props {
+  data: ResumeData
+  setData: (data: ResumeData) => void
+  workspace: Workspace
+  setWorkspace: (workspace: Workspace) => void
+  version: Version
+  setVersion: React.Dispatch<React.SetStateAction<Version | null>>
+}
+
+function Workbench({ data, setData, workspace, setWorkspace, version, setVersion }: Props) {
+  const [view, setView] = useState<View>('content')
+  const [editing, edit] = useState<Editing>(null)
+  const [toasts, setToasts] = useState<Toast[]>([])
+  const [palette, setPalette] = useState(false)
+  const [showPreview, setShowPreview] = useState(false)
+  const [saved, setSaved] = useState(true)
+  const [result, setResult] = useState<CompileResult | null>(null)
+  const [compiling, setCompiling] = useState(false)
+  const [compileError, setCompileError] = useState('')
+  const pending = useRef<{ id: string; selection: Selection; timer: ReturnType<typeof setTimeout> } | null>(null)
+  const nextToast = useRef(1)
+
+  const selection = useMemo(() => normalizeSelection(version.selection, data), [version.selection, data])
+  const analysis = useMemo(() => analyze(data, selection), [data, selection])
+
+  const toast = useCallback<Studio['toast']>((text, kind = 'ok', action) => {
+    const id = nextToast.current++
+    setToasts((list) => [...list.slice(-2), { id, text, kind, action }])
+    setTimeout(() => setToasts((list) => list.filter((item) => item.id !== id)), action ? 8000 : 4500)
+  }, [])
+
+  const reload = useCallback(async () => {
+    const [loaded, space] = await Promise.all([api<ResumeData>('/data'), api<Workspace>('/workspace')])
+    setData(loaded)
+    setWorkspace(space)
+    setVersion((current) => current && { ...current, name: space.versions.find((item) => item.id === current.id)?.name ?? current.name })
+  }, [setData, setWorkspace, setVersion])
+
+  const flush = useCallback(async () => {
+    const waiting = pending.current
+    if (!waiting) return
+    clearTimeout(waiting.timer)
+    pending.current = null
+    try {
+      await api(`/versions/${waiting.id}`, 'PUT', { selection: waiting.selection })
+      if (!pending.current) setSaved(true)
+    } catch (error) {
+      toast(`Your choices weren’t saved. ${message(error)}`, 'error')
+    }
+  }, [toast])
+
+  const patch = useCallback((change: Partial<Selection>) => {
+    const next = { ...selection, ...pending.current?.selection, ...change }
+    if (pending.current) clearTimeout(pending.current.timer)
+    setSaved(false)
+    setVersion((current) => current && { ...current, selection: next })
+    pending.current = { id: version.id, selection: next, timer: setTimeout(() => void flush(), SAVE_DELAY) }
+  }, [selection, version.id, flush, setVersion])
+
+  const run = useCallback<Studio['run']>(async (work, done, undo) => {
+    try {
+      await flush()
+      await work()
+      await reload()
+      if (done) toast(done, 'ok', undo && { label: 'Undo', run: () => void run(undo, 'Undone.') })
+      return true
+    } catch (error) {
+      toast(message(error), 'error')
+      return false
+    }
+  }, [flush, reload, toast])
+
+  const switchVersion = useCallback(async (id: string) => {
+    const next = workspace.versions.find((item) => item.id === id)
+    if (!next) return
+    await flush()
+    const space = await api<Workspace>('/workspace')
+    setWorkspace(space)
+    setVersion(space.versions.find((item) => item.id === id) ?? next)
+    await api(`/versions/${id}/activate`, 'POST').catch(() => {})
+  }, [workspace.versions, flush, setVersion, setWorkspace])
+
+  const createVersion = useCallback(async (name: string, chosen: Selection) => {
+    await run(async () => setVersion(await api<Version>('/versions', 'POST', { name, selection: chosen })), `“${name}” created.`)
+  }, [run, setVersion])
+
+  // Live preview: make the PDF shortly after the last change, and ignore answers that arrive late.
+  useEffect(() => {
+    let current = true
+    const timer = setTimeout(async () => {
+      setCompiling(true)
+      try {
+        const compiled = await api<CompileResult>('/compile', 'POST', { selection })
+        if (!current) return
+        setResult(compiled)
+        setCompileError('')
+      } catch (error) {
+        if (current) setCompileError(message(error))
+      } finally {
+        if (current) setCompiling(false)
+      }
+    }, COMPILE_DELAY)
+    return () => { current = false; clearTimeout(timer) }
+  }, [selection, data])
+
+  const fit = useCallback(async () => {
+    try {
+      const fitted = await api<CompileResult>('/fit', 'POST', { selection })
+      patch({ density: fitted.density })
+      if (fitted.pages === 1) toast('Fits on one page.')
+      else toast(`Still ${fitted.pages} pages at the tightest spacing. Leave out a project or shorten some points.`, 'error')
+    } catch (error) {
+      toast(message(error), 'error')
+    }
+  }, [selection, patch, toast])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPalette((open) => !open)
+      }
+    }
+    const onLeave = (event: BeforeUnloadEvent) => { if (pending.current) event.preventDefault() }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('beforeunload', onLeave)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('beforeunload', onLeave)
+    }
+  }, [])
+
+  const studio: Studio = { data, workspace, version, selection, analysis, saved, view, setView, patch, run, toast, editing, edit, result, compiling, compileError, fit, switchVersion, createVersion }
+  const Page = PAGES[view]
+  const urgent = analysis.issues.filter((issue) => issue.severity === 'fix').length
+
+  return (
+    <StudioContext.Provider value={studio}>
+      <div className={`app ${showPreview ? 'show-preview' : ''} ${view === 'applications' || view === 'data' ? 'full' : ''}`}>
+        <TopBar onPalette={() => setPalette(true)} />
+        <nav className="side" aria-label="Sections">
+          {VIEWS.map((item) => (
+            <button key={item.id} aria-current={view === item.id ? 'page' : undefined} onClick={() => { setView(item.id); setShowPreview(false) }}>
+              {item.label}
+              {item.id === 'suggestions' && analysis.issues.length > 0 && <span className={urgent ? 'count urgent' : 'count'}>{analysis.issues.length}</span>}
+            </button>
+          ))}
+          <button className="only-narrow" aria-current={showPreview ? 'page' : undefined} onClick={() => setShowPreview(!showPreview)}>Preview</button>
+        </nav>
+        <main className="panel" key={view}><Page /></main>
+        <Preview />
+      </div>
+      {editing && <EntryEditor key={JSON.stringify(editing)} editing={editing} />}
+      {palette && <Palette onClose={() => setPalette(false)} />}
+      <Toasts toasts={toasts} onClose={(id) => setToasts((list) => list.filter((item) => item.id !== id))} />
+    </StudioContext.Provider>
+  )
+}

@@ -28,3 +28,5 @@ server/db.json
 
 server/output
 server/temp
+server/data
+server/*.tmp

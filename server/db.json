@@ -1,13 +1,13 @@
 {
   "personalInfo": {
     "name": "Ahmed Fathy",
-    "title": "Software Engineer",
+    "title": "Computer Engineer",
     "email": "ahmedfathi20044002@gmail.com",
     "phone": "+20 155 285 1443",
     "linkedin": "https://www.linkedin.com/in/ahmedfathy-x1",
     "github": "https://github.com/ahmedfathy0-0",
-    "portfolio": "https://www.mrfathi.tech/",
-    "address": "Haram, Giza, Egypt 12556"
+    "portfolio": "https://ahmed-portfolio-swart-kappa.vercel.app/",
+    "address": "Haram, Giza, Egypt"
   },
   "education": {
     "university": "Cairo University, Faculty of Engineering",
@@ -29,9 +29,9 @@
       "content": "Hardware Engineer specializing in FPGA/ASIC development and RTL design, with a proven track record in validating complex processors and accelerators, and a distinction grade in VLSI design, and an excellent grade in Computer Architecture.."
     },
     {
+      "id": "3051e600-523e-45a7-8b93-26a610af2305",
       "variant": "Software Ejada",
-      "content": "Detail-oriented Software Engineer with a strong foundation in building full-stack web applications, RESTful APIs, and applied Artificial Intelligence. Proven ability to deploy robust solutions using modern technologies like React, Node.js, and SQL, alongside designing end-to-end machine learning pipelines for complex tasks such as audio classification and pattern recognition.",
-      "id": "3051e600-523e-45a7-8b93-26a610af2305"
+      "content": "Detail-oriented Software Engineer with a strong foundation in building full-stack web applications, RESTful APIs, and applied Artificial Intelligence. Proven ability to deploy robust solutions using modern technologies like React, Node.js, and SQL, alongside designing end-to-end machine learning pipelines for complex tasks such as audio classification and pattern recognition."
     }
   ],
   "experiences": [
@@ -45,7 +45,7 @@
       "items": [
         {
           "title": "FFD Engine",
-          "description": "Implementeed a non-destructive Free-Form Deformation (FFD) engine using C++, featuring dual-mode rendering (Uniform Grid with Catmull-Rom/Bilinear interpolation and Custom Mesh via Delaunay Triangulation)."
+          "description": "Implemented a non-destructive Free-Form Deformation (FFD) engine using C++, featuring dual-mode rendering (Uniform Grid with Catmull-Rom/Bilinear interpolation and Custom Mesh via Delaunay Triangulation)."
         },
         {
           "title": "UI & Interaction",
@@ -152,6 +152,7 @@
       ]
     },
     {
+      "id": "5b086027-b42b-49e9-ba58-be8481fc0e40",
       "variant": "",
       "company": "SI-Vision",
       "location": "Cairo",
@@ -160,10 +161,9 @@
       "items": [
         {
           "title": "Note",
-          "description": "I have been just accepted into the internship so I can't add more details about the intern."
+          "description": "Through this internship, I will gain hands-on experience in ASIC design, digital IC design flow, RTL design using Verilog/SystemVerilog, verification methodologies, synthesis, timing analysis, and industry-standard EDA tools. I also look forward to strengthening my understanding of VLSI design principles and semiconductor development workflows."
         }
-      ],
-      "id": "5b086027-b42b-49e9-ba58-be8481fc0e40"
+      ]
     }
   ],
   "projects": [
@@ -171,6 +171,9 @@
       "id": "processor",
       "name": "5-Stage Pipelined Processor (RISC)",
       "url": "https://github.com/Exo1i/5-Stage-Pipelined-Processor.git",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/Exo1i/5-Stage-Pipelined-Processor.git",
       "technologies": "VHDL, QuestaSim, Computer Architecture",
       "year": "2025",
       "category": "hardware",
@@ -187,15 +190,15 @@
           "title": "Verification",
           "description": "Validated functional correctness through rigorous simulation and testbench environments in QuestaSim."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/Exo1i/5-Stage-Pipelined-Processor.git"
+      ]
     },
     {
       "id": "cnn",
       "name": "CNN Convolution Accelerator",
       "url": "https://github.com/AhmedSobhy01/convolution-accelerator.git",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/AhmedSobhy01/convolution-accelerator.git",
       "technologies": "Verilog, OpenLane2, ASIC Design",
       "year": "2025",
       "category": "hardware",
@@ -212,15 +215,15 @@
           "title": "Physical Design",
           "description": "Completed RTL-to-GDSII flow with OpenLane2, achieving timing closure and validating physical feasibility."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/AhmedSobhy01/convolution-accelerator.git"
+      ]
     },
     {
       "id": "aes",
       "name": "AES Encryption/Decryption Engine",
       "url": "https://github.com/ahmedfathy0-0/AES.git",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/AES.git",
       "technologies": "Verilog, FPGA, Cryptography",
       "year": "2023",
       "category": "hardware",
@@ -237,15 +240,15 @@
           "title": "Validation",
           "description": "Verified cryptographic correctness against standard NIST test vectors using rigorous debug tracing."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/AES.git"
+      ]
     },
     {
       "id": "tactic",
       "name": "Tactic (Robotics & AI)",
       "url": "https://github.com/roboSobia",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/roboSobia",
       "technologies": "Embedded Systems",
       "year": "2024",
       "category": "hardware",
@@ -262,15 +265,15 @@
           "title": "Backend Processing",
           "description": "Deployed YOLOv5 and OpenCV on host server to process visual feedback and automate robotic decision-making."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/roboSobia"
+      ]
     },
     {
       "id": "hankers",
       "name": "Hankers (Social Platform)",
       "url": "https://github.com/SWEProject25",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/SWEProject25",
       "technologies": "Full-Stack Engineering",
       "year": "2025",
       "category": "web",
@@ -287,15 +290,15 @@
           "title": "DevOps",
           "description": "Established CI/CD pipelines and containerized services using Docker for consistent deployment."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/SWEProject25"
+      ]
     },
     {
       "id": "nexamart",
       "name": "NexaMart",
       "url": "https://github.com/ahmedfathy0-0/NexaMart.git",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/NexaMart.git",
       "technologies": "E-commerce Solution, Full-Stack",
       "year": "2025",
       "category": "web",
@@ -308,15 +311,15 @@
           "title": "Functionality",
           "description": "Implemented secure authentication (Sanctum), shopping cart logic, real-time order processing, and administrative analytics dashboard."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/NexaMart.git"
+      ]
     },
     {
       "id": "tayseer",
       "name": "Tayseer-Web",
       "url": "https://github.com/ahmedfathy0-0/Tayseer-web.git",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Tayseer-web.git",
       "technologies": "Corporate Web Solution, Next.js",
       "year": "2024",
       "category": "web",
@@ -329,15 +332,15 @@
           "title": "Performance",
           "description": "Maximized performance via Server-Side Rendering (SSR) and strict static typing for reliability."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Tayseer-web.git"
+      ]
     },
     {
       "id": "blog",
       "name": "Blog Web Application",
       "url": "https://github.com/ahmedfathy0-0/Pharoh-s-StarCode",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Pharoh-s-StarCode",
       "technologies": "Content Management System, Node.js",
       "year": "2024",
       "category": "web",
@@ -346,15 +349,15 @@
           "title": "Core Features",
           "description": "Architected content platform with CRUD capabilities, rich-text editing (Quill), and secure image handling (Multer)."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Pharoh-s-StarCode"
+      ]
     },
     {
       "id": "orrery",
       "name": "Interactive Orrery -- NASA Space Apps Hackathon",
       "url": "https://github.com/ahmedfathy0-0/Pharoh-s-StarCode",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Pharoh-s-StarCode",
       "technologies": "3D Space Simulation, React.js",
       "year": "Oct 2024",
       "category": "web",
@@ -363,15 +366,15 @@
           "title": "Hackathon Project",
           "description": "Developed during NASA Space Apps Challenge 2024, simulating orbital mechanics and near-Earth object trajectories using React.js and Three.js."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Pharoh-s-StarCode"
+      ]
     },
     {
       "id": "image-colorization",
       "name": "Image Restoration Pipeline",
       "url": "https://github.com/ahmedfathy0-0/Image-Colorization-of-Historical-Photos",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Image-Colorization-of-Historical-Photos",
       "technologies": "Deep Learning & Computer Vision, Python",
       "year": "2024",
       "category": "ai",
@@ -384,15 +387,15 @@
           "title": "Algorithms",
           "description": "Applied Telea (FMM) inpainting and deep learning models to restore damaged historical photographs."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Image-Colorization-of-Historical-Photos"
+      ]
     },
     {
       "id": "path-planning",
       "name": "Path Planning Analysis",
       "url": "https://github.com/ahmedfathy0-0/Path-Planing-Analysis",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Path-Planing-Analysis",
       "technologies": "Algorithm Benchmarking, C++",
       "year": "2024",
       "category": "ai",
@@ -401,15 +404,15 @@
           "title": "Performance",
           "description": "Benchmarked pathfinding algorithms (A*, Dijkstra, RRT) analyzing computational complexity and execution time."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Path-Planing-Analysis"
+      ]
     },
     {
       "id": "brick-breakers",
       "name": "x86 Brick Breakers Arcade",
       "url": "https://github.com/ahmedfathy0-0/Brick-Breakers-Game-Assembly-8086.git",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Brick-Breakers-Game-Assembly-8086.git",
       "technologies": "Assembly (x86), MASM, Low-Level Programming",
       "year": "2024",
       "category": "games",
@@ -422,15 +425,15 @@
           "title": "System Control",
           "description": "Directly manipulated video memory for low-latency graphics rendering and managed hardware interrupts to handle real-time I/O."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Brick-Breakers-Game-Assembly-8086.git"
+      ]
     },
     {
       "id": "alien-invasion",
       "name": "Alien Invasion",
       "url": "https://github.com/ahmedfathy0-0/alien-invasion",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/alien-invasion",
       "technologies": "Combat Simulation, C++",
       "year": "2023",
       "category": "games",
@@ -439,15 +442,15 @@
           "title": "Simulation",
           "description": "Modeled combat scenarios using custom data structures to simulate fleet mechanics and collision detection."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/alien-invasion"
+      ]
     },
     {
       "id": "paint",
       "name": "Paint For Kids",
       "url": "https://github.com/ahmedfathy0-0/paint-app",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/paint-app",
       "technologies": "C++, OOP, Data Structures",
       "year": "2023",
       "category": "games",
@@ -460,14 +463,15 @@
           "title": "Design",
           "description": "Applied OOP principles using polymorphism for extensible shape classes and Stack-based Undo/Redo system."
         }
-      ],
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/paint-app"
+      ]
     },
     {
+      "id": "92f6b19c-42fa-4747-a0d2-74a5ca9f38e7",
       "name": "TCCD Official Website & Management System",
       "url": "https://tccd.eng.cu.edu.eg/",
+      "linkType": "preview",
+      "previewUrl": "https://tccd.eng.cu.edu.eg/",
+      "sourceCodeUrl": null,
       "technologies": "Frontend Development | React, TypeScript",
       "year": "2026",
       "category": "web",
@@ -484,15 +488,15 @@
           "title": "Administration",
           "description": "Developed an admin dashboard with analytics to manage events, users, and company profiles"
         }
-      ],
-      "id": "92f6b19c-42fa-4747-a0d2-74a5ca9f38e7",
-      "linkType": "preview",
-      "previewUrl": "https://tccd.eng.cu.edu.eg/",
-      "sourceCodeUrl": null
+      ]
     },
     {
+      "id": "565bf1d4-0bc7-4b2a-aa4a-e5e1e837f9f5",
       "name": "Ocean Adventure: Grand Tide (3D Survival RPG)",
       "url": "https://github.com/ahmedfathy0-0/Grand-Tide",
+      "linkType": "source",
+      "previewUrl": null,
+      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Grand-Tide",
       "technologies": "C++, OpenGL, GLSL",
       "year": "2026",
       "category": "games",
@@ -509,13 +513,10 @@
           "title": "Architecture & Logic",
           "description": "Engineered a lightweight Entity-Component-System (ECS) to handle 3D meshes, bounding-box collision detection, ray-casting combat, and procedural entity generation."
         }
-      ],
-      "id": "565bf1d4-0bc7-4b2a-aa4a-e5e1e837f9f5",
-      "linkType": "source",
-      "previewUrl": null,
-      "sourceCodeUrl": "https://github.com/ahmedfathy0-0/Grand-Tide"
+      ]
     },
     {
+      "id": "b37b6802-7819-4111-9fce-9cc012382771",
       "name": "Machine Fault Listener System",
       "previewUrl": null,
       "sourceCodeUrl": null,
@@ -531,10 +532,10 @@
           "title": "Optimization",
           "description": "Optimized a deep learning model for accuracy and fast inference within a 2B-parameter limit."
         }
-      ],
-      "id": "b37b6802-7819-4111-9fce-9cc012382771"
+      ]
     },
     {
+      "id": "9eff0ba6-4dc1-4ca8-b7c4-35b1d117d5b4",
       "name": "Autonomous Wall-Following Robot",
       "previewUrl": null,
       "sourceCodeUrl": null,
@@ -554,21 +555,28 @@
           "title": "Control & Integration",
           "description": "Combined proportional control, ultrasonic/gyro sensors, and WiFi Module for tracking."
         }
-      ],
-      "id": "9eff0ba6-4dc1-4ca8-b7c4-35b1d117d5b4"
+      ]
     }
   ],
   "activities": [
     {
       "id": "act-ieee",
-      "organization": "IEEE",
+      "organization": "IEEE Cairo University Student Branch",
       "location": "Cairo",
-      "role": "UI/UX Designer - Frontend Team Leader",
+      "role": "Webmaster",
       "dates": "Oct 2025 -- Present",
       "items": [
         {
-          "title": "Portfolio Platform Development",
-          "description": "Developed a web platform featuring event/workshop management, content administration, and role-based access control for instructors and students."
+          "title": "Platform Features",
+          "description": "Developed a comprehensive platform managing events, workshops, recruitment, and team hierarchies via an admin dashboard."
+        },
+        {
+          "title": "Performance Optimization",
+          "description": "Reduced average page load times through efficient caching and image compression."
+        },
+        {
+          "title": "Branch-Wide Adoption",
+          "description": "Scaled the application to serve the entire IEEE branch and its technical chapters (RAS, CS, EMBS, PES)."
         }
       ]
     },
@@ -620,19 +628,15 @@
       "categories": [
         {
           "label": "Programming Languages",
-          "items": "C++ (Advanced), Python, TypeScript, JavaScript, SQL, PHP"
+          "items": "C++, Python, TypeScript, JavaScript, SQL, PHP"
         },
         {
           "label": "Frontend & GUI",
-          "items": "React.js, Next.js, GTKmm, Tailwind CSS, Three.js, OpenGL"
+          "items": "React.js, Next.js, Tailwind CSS, Three.js, OpenGL"
         },
         {
           "label": "Backend & Database",
           "items": "Node.js, Express.js, Laravel, REST APIs, PostgreSQL, MongoDB"
-        },
-        {
-          "label": "Core Concepts",
-          "items": "Data Structures, Algorithms, Object-Oriented Programming, Linear Algebra, System Architecture"
         },
         {
           "label": "DevOps & Tools",
@@ -806,6 +810,7 @@
       ]
     },
     {
+      "id": "4dee1101-198a-4e16-8a0c-a9df63da1bc5",
       "variant": "software",
       "label": "front ai robotics",
       "categories": [
@@ -829,8 +834,7 @@
           "label": "DevOps & Core Concepts",
           "items": "Docker, Git Version Control, CI/CD Pipelines, Object-Oriented Programming, Microservices, System Architecture, Algorithms"
         }
-      ],
-      "id": "4dee1101-198a-4e16-8a0c-a9df63da1bc5"
+      ]
     }
   ]
 }
